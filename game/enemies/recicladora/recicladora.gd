@@ -311,6 +311,10 @@ func _on_inhibitor_body_exited(body: Node2D) -> void:
 		inhibitor_player_inside = false
 		inhibitor_held = 0.0
 
+# waves.gd barre todo Enemies al cerrar la oleada; tras liberar o tercer camino el jefe sigue vivo.
+func sweep() -> void:
+	queue_free()
+
 func _resolve(resolution_type: String) -> void:
 	if _resolved:
 		return
