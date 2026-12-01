@@ -107,7 +107,7 @@ func _ready() -> void:
 	last_resolution = ""
 	boss.decision_resolved.connect(_on_boss_resolved)
 	boss.hit(1)
-	assert(last_resolution == "destruir", "Disparar al jefe sobrecalentado debe destruirlo")
+	assert(last_resolution == "", "En sobrecalentamiento solo el Core decide destruir")
 	print("[PASS] Test 7: Hurtbox del jefe recibe balas.")
 	bullet.queue_free()
 	boss.queue_free()

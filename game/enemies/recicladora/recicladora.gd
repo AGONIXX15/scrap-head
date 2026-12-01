@@ -106,10 +106,7 @@ func _physics_process(delta: float) -> void:
 			_process_secret_third(delta)
 
 func _process_combat(delta: float) -> void:
-	if stun_timer > 0.0:
-		stun_timer -= delta
-		velocity = Vector2.ZERO
-	elif global_position.distance_to(_player.global_position) > CHASE_STOP_DIST:
+	if global_position.distance_to(_player.global_position) > CHASE_STOP_DIST:
 		velocity = global_position.direction_to(_player.global_position) * CHASE_SPEED
 		move_and_slide()
 	for b in hitbox.get_overlapping_bodies():
@@ -243,8 +240,7 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 		return
 
 	if phase == BossPhase.OVERHEATING:
-		# El Hurtbox tapa al Core: cualquier disparo durante el sobrecalentamiento = Destruir
-		_resolve("destruir")
+		# Solo el Core decide "destruir" (_on_core_hit); así el autoapuntado o balas en vuelo no anulan "liberar"
 		return
 
 	health -= amount
