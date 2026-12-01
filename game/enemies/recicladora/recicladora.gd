@@ -14,7 +14,7 @@ const DUST := preload("res://game/fx/dust.tscn")
 const RIVET := preload("res://game/enemies/remachadora/remache.tscn")
 
 # Stats y tiempos
-@export var max_health := 60
+@export var max_health := 200
 var health := 60
 var phase: BossPhase = BossPhase.COMBAT
 var stun_timer := 0.0
@@ -48,6 +48,9 @@ var _resolved := false
 
 const CHASE_SPEED := 35.0
 const CHASE_STOP_DIST := 140.0
+# Aplasta la decoración (sin colisión) pero no sale de la arena 1280x720
+const ARENA_MIN := Vector2(70, 60)
+const ARENA_MAX := Vector2(1210, 660)
 const CONTACT_DAMAGE := 2
 
 # Referencias internas
@@ -111,7 +114,7 @@ func _physics_process(delta: float) -> void:
 func _process_combat(delta: float) -> void:
 	if global_position.distance_to(_player.global_position) > CHASE_STOP_DIST:
 		velocity = global_position.direction_to(_player.global_position) * CHASE_SPEED
-		move_and_slide()
+		global_position = (global_position + velocity * delta).clamp(ARENA_MIN, ARENA_MAX)
 	for b in hitbox.get_overlapping_bodies():
 		if b.is_in_group("player"):
 			b.take_damage(CONTACT_DAMAGE)
