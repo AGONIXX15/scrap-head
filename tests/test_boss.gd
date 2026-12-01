@@ -73,6 +73,10 @@ func _ready() -> void:
 	fake_bullet.name = "Bullet"
 	add_child(fake_bullet)
 	fake_bullet.add_to_group("player_bullet")
+	# En combate la antena no reacciona; solo en la ventana de decisión
+	boss._on_antenna_hit(fake_bullet)
+	assert(boss.antenna_broken == false, "En combate la antena no debe romperse")
+	boss._trigger_overheat()
 	# Romper antena roja
 	boss._on_antenna_hit(fake_bullet)
 	assert(boss.antenna_broken == true, "La antena roja debe quedar destruida")

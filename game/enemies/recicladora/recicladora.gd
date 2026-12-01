@@ -18,6 +18,9 @@ const RIVET := preload("res://game/enemies/remachadora/remache.tscn")
 var health := 60
 var phase: BossPhase = BossPhase.COMBAT
 var stun_timer := 0.0
+var _stun_cd := 0.0
+const STUN_TIME := 1.5
+const STUN_COOLDOWN := 4.0  # sin esto, disparar sin parar lo deja aturdido para siempre
 
 # Mecánica de Sobrecalentamiento / Decisión
 const OVERHEAT_TIME := 20.0
@@ -180,6 +183,7 @@ func _process_secret_third(delta: float) -> void:
 				valves_cooled[i] = false
 				_update_valve_visual(i)
 
+	_stun_cd -= delta
 	# Si la máquina está aturdida, no ataca
 	if stun_timer > 0.0:
 		stun_timer -= delta
@@ -234,7 +238,9 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 
 	if phase == BossPhase.SECRET_THIRD:
 		# En el tercer camino, los disparos solo aturden a la Recicladora
-		stun_timer = 2.5
+		if _stun_cd <= 0.0:
+			stun_timer = STUN_TIME
+			_stun_cd = STUN_COOLDOWN
 		Sfx.play("enemy_hit", global_position)
 		Juice.damage_number(global_position + Vector2(0, -30), amount)
 		return
@@ -268,7 +274,8 @@ func _on_core_hit(area: Area2D) -> void:
 func _on_antenna_hit(area: Area2D) -> void:
 	if not _is_bullet(area):
 		return
-	if not antenna_broken and phase != BossPhase.SECRET_THIRD:
+	# Solo en la ventana de decisión: antes, un disparo perdido a la antena se saltaba la pelea
+	if not antenna_broken and phase == BossPhase.OVERHEATING:
 		# Romper la antena roja de la Recicladora devuelve la radio de Nora
 		antenna_broken = true
 		antenna_sprite.modulate = Color(0.2, 0.2, 0.2)
