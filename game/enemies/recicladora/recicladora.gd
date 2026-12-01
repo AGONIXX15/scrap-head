@@ -43,10 +43,15 @@ var _burst_timer := 0.0
 var _aim_angle := 0.0
 var _resolved := false
 
+const CHASE_SPEED := 35.0
+const CHASE_STOP_DIST := 140.0
+const CONTACT_DAMAGE := 2
+
 # Referencias internas
 var _player: Node2D
 
 @onready var body_sprite: Sprite2D = $BodySprite
+@onready var hitbox: Area2D = $Hitbox
 @onready var core: Area2D = $Core
 @onready var core_light: PointLight2D = $Core/CoreLight
 @onready var inhibitor: Area2D = $Inhibitor
@@ -101,6 +106,15 @@ func _physics_process(delta: float) -> void:
 			_process_secret_third(delta)
 
 func _process_combat(delta: float) -> void:
+	if stun_timer > 0.0:
+		stun_timer -= delta
+		velocity = Vector2.ZERO
+	elif global_position.distance_to(_player.global_position) > CHASE_STOP_DIST:
+		velocity = global_position.direction_to(_player.global_position) * CHASE_SPEED
+		move_and_slide()
+	for b in hitbox.get_overlapping_bodies():
+		if b.is_in_group("player"):
+			b.take_damage(CONTACT_DAMAGE)
 	# Ataques mientras la máquina gigante está activa
 	_attack_timer -= delta
 	if _attack_timer <= 0.0:
@@ -226,6 +240,11 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 		stun_timer = 2.5
 		Sfx.play("enemy_hit", global_position)
 		Juice.damage_number(global_position + Vector2(0, -30), amount)
+		return
+
+	if phase == BossPhase.OVERHEATING:
+		# El Hurtbox tapa al Core: cualquier disparo durante el sobrecalentamiento = Destruir
+		_resolve("destruir")
 		return
 
 	health -= amount

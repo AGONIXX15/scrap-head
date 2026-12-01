@@ -96,5 +96,48 @@ func _ready() -> void:
 	fake_bullet.queue_free()
 	boss.queue_free()
 
+	# 7. Bala contra el Hurtbox baja la vida; en sobrecalentamiento destruye
+	boss = boss_scene.instantiate()
+	add_child(boss)
+	var bullet: Bullet = preload("res://game/weapons/bullet/bullet.tscn").instantiate()
+	add_child(bullet)
+	bullet._on_area_entered(boss.get_node("Hurtbox"))
+	assert(boss.health == boss.max_health - 1, "Una bala al Hurtbox debe bajar la vida")
+	boss._trigger_overheat()
+	last_resolution = ""
+	boss.decision_resolved.connect(_on_boss_resolved)
+	boss.hit(1)
+	assert(last_resolution == "destruir", "Disparar al jefe sobrecalentado debe destruirlo")
+	print("[PASS] Test 7: Hurtbox del jefe recibe balas.")
+	bullet.queue_free()
+	boss.queue_free()
+
+	# 8. Persecución y daño por contacto
+	boss = boss_scene.instantiate()
+	add_child(boss)
+	var player := CharacterBody2D.new()
+	player.collision_layer = 2
+	player.collision_mask = 0
+	player.add_to_group("player")
+	player.set_script(preload("res://tests/fake_player.gd"))
+	var shape := CollisionShape2D.new()
+	shape.shape = CircleShape2D.new()
+	player.add_child(shape)
+	add_child(player)
+	player.global_position = Vector2(400, 0)
+	boss._player = player
+	await get_tree().physics_frame
+	var d0 := boss.global_position.distance_to(player.global_position)
+	boss._physics_process(0.5)
+	assert(boss.global_position.distance_to(player.global_position) < d0, "El jefe debe acercarse al jugador en COMBAT")
+	player.global_position = boss.global_position
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	boss._physics_process(0.016)
+	assert(player.hp < 10, "El contacto con el jefe debe dañar al jugador")
+	print("[PASS] Test 8: Persecución y daño por contacto.")
+	player.queue_free()
+	boss.queue_free()
+
 	print("--- TODOS LOS TESTS DE HU-12 COMPLETADOS CON ÉXITO ---")
 	get_tree().quit(0)
