@@ -267,7 +267,10 @@ grow_horizontal = 2
 horizontal_alignment = 1
 mouse_filter = 2
 
-[node name="Fade" type="ColorRect" parent="Waves/UI"]
+[node name="Cover" type="CanvasLayer" parent="Waves"]
+layer = 7
+
+[node name="Fade" type="ColorRect" parent="Waves/Cover"]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
 anchor_right = 1.0
@@ -277,7 +280,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Chapter" type="Label" parent="Waves/UI"]
+[node name="Chapter" type="Label" parent="Waves/Cover"]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
 anchor_right = 1.0

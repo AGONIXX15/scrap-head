@@ -91,8 +91,8 @@ var active_lineage: Array = []
 @onready var player: Node2D = $"../Player"
 @onready var banner: Label = $UI/Banner
 @onready var clock: Label = $UI/Clock
-@onready var fade: ColorRect = $UI/Fade
-@onready var chapter: Label = $UI/Chapter
+@onready var fade: ColorRect = $Cover/Fade
+@onready var chapter: Label = $Cover/Chapter
 @onready var ambient: CanvasModulate = $"../Ambient"
 @onready var floor_layer: TileMapLayer = $"../Floor"
 @onready var puddles: Node = $"../OilPuddles"
@@ -204,6 +204,7 @@ func _play(i: int) -> void:
 	wave_started.emit(i + 1)
 	_show("OLEADA %d" % (i + 1), ORANGE)
 	Sfx.play("wave_start")
+	clock.text = str(ceili(_left))
 	clock.show()
 	var acc := 0.0
 	while _left > 0.0:
