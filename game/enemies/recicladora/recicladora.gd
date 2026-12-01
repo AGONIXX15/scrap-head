@@ -264,6 +264,8 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 func _trigger_overheat() -> void:
 	phase = BossPhase.OVERHEATING
 	overheat_timer = OVERHEAT_TIME
+	# Sin esto el Hurtbox se come las balas antes de que lleguen al Core
+	$Hurtbox.set_deferred("monitorable", false)
 	Sfx.play("defeat", global_position) # Sonido dramático de fallo mecánico
 	Juice.shake(4.0)
 
@@ -292,6 +294,7 @@ func _on_antenna_hit(area: Area2D) -> void:
 func _trigger_secret_third_path() -> void:
 	phase = BossPhase.SECRET_THIRD
 	secret_timer = SECRET_TIME
+	$Hurtbox.set_deferred("monitorable", true)  # los disparos vuelven a aturdir
 	overheat_timer = 9999.0 # Cancelar explosión directa
 	decision_box.show()
 	secret_hint.show()
