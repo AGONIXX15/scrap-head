@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://7u7nxmnub5fg"]
+[gd_scene load_steps=16 format=3 uid="uid://7u7nxmnub5fg"]
 
 [ext_resource type="Script" path="res://game/enemies/recicladora/recicladora.gd" id="1_boss"]
 [ext_resource type="Texture2D" path="res://game/enemies/prensa/sprites/prensa.png" id="2_body"]
@@ -9,6 +9,12 @@
 
 [sub_resource type="RectangleShape2D" id="main_body_shape"]
 size = Vector2(80, 70)
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(44, 43)
+
+[sub_resource type="RectangleShape2D" id="hitbox_shape"]
+size = Vector2(88, 78)
 
 [sub_resource type="CircleShape2D" id="core_shape"]
 radius = 18.0
@@ -43,7 +49,7 @@ corner_radius_bottom_left = 2
 
 [node name="Recicladora" type="CharacterBody2D" groups=["boss", "enemies"]]
 collision_layer = 4
-collision_mask = 1
+collision_mask = 0
 script = ExtResource("1_boss")
 
 [node name="Shadow" type="Sprite2D" parent="."]
@@ -59,6 +65,23 @@ hframes = 4
 [node name="MainCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, 4)
 shape = SubResource("main_body_shape")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 17.5)
+shape = SubResource("hurt_shape")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(0, 4)
+shape = SubResource("hitbox_shape")
 
 [node name="Core" type="Area2D" parent="." groups=["boss_core"]]
 collision_layer = 4

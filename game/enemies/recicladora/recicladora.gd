@@ -14,10 +14,13 @@ const DUST := preload("res://game/fx/dust.tscn")
 const RIVET := preload("res://game/enemies/remachadora/remache.tscn")
 
 # Stats y tiempos
-@export var max_health := 60
+@export var max_health := 200
 var health := 60
 var phase: BossPhase = BossPhase.COMBAT
 var stun_timer := 0.0
+var _stun_cd := 0.0
+const STUN_TIME := 1.5
+const STUN_COOLDOWN := 4.0  # sin esto, disparar sin parar lo deja aturdido para siempre
 
 # Mecánica de Sobrecalentamiento / Decisión
 const OVERHEAT_TIME := 20.0
@@ -43,10 +46,18 @@ var _burst_timer := 0.0
 var _aim_angle := 0.0
 var _resolved := false
 
+const CHASE_SPEED := 35.0
+const CHASE_STOP_DIST := 140.0
+# Aplasta la decoración (sin colisión) pero no sale de la arena 1280x720
+const ARENA_MIN := Vector2(70, 60)
+const ARENA_MAX := Vector2(1210, 660)
+const CONTACT_DAMAGE := 2
+
 # Referencias internas
 var _player: Node2D
 
 @onready var body_sprite: Sprite2D = $BodySprite
+@onready var hitbox: Area2D = $Hitbox
 @onready var core: Area2D = $Core
 @onready var core_light: PointLight2D = $Core/CoreLight
 @onready var inhibitor: Area2D = $Inhibitor
@@ -101,6 +112,12 @@ func _physics_process(delta: float) -> void:
 			_process_secret_third(delta)
 
 func _process_combat(delta: float) -> void:
+	if global_position.distance_to(_player.global_position) > CHASE_STOP_DIST:
+		velocity = global_position.direction_to(_player.global_position) * CHASE_SPEED
+		global_position = (global_position + velocity * delta).clamp(ARENA_MIN, ARENA_MAX)
+	for b in hitbox.get_overlapping_bodies():
+		if b.is_in_group("player"):
+			b.take_damage(CONTACT_DAMAGE)
 	# Ataques mientras la máquina gigante está activa
 	_attack_timer -= delta
 	if _attack_timer <= 0.0:
@@ -169,6 +186,7 @@ func _process_secret_third(delta: float) -> void:
 				valves_cooled[i] = false
 				_update_valve_visual(i)
 
+	_stun_cd -= delta
 	# Si la máquina está aturdida, no ataca
 	if stun_timer > 0.0:
 		stun_timer -= delta
@@ -223,9 +241,15 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 
 	if phase == BossPhase.SECRET_THIRD:
 		# En el tercer camino, los disparos solo aturden a la Recicladora
-		stun_timer = 2.5
+		if _stun_cd <= 0.0:
+			stun_timer = STUN_TIME
+			_stun_cd = STUN_COOLDOWN
 		Sfx.play("enemy_hit", global_position)
 		Juice.damage_number(global_position + Vector2(0, -30), amount)
+		return
+
+	if phase == BossPhase.OVERHEATING:
+		# Solo el Core decide "destruir" (_on_core_hit); así el autoapuntado o balas en vuelo no anulan "liberar"
 		return
 
 	health -= amount
@@ -240,6 +264,8 @@ func hit(amount: int, from_dir := Vector2.ZERO) -> void:
 func _trigger_overheat() -> void:
 	phase = BossPhase.OVERHEATING
 	overheat_timer = OVERHEAT_TIME
+	# Sin esto el Hurtbox se come las balas antes de que lleguen al Core
+	$Hurtbox.set_deferred("monitorable", false)
 	Sfx.play("defeat", global_position) # Sonido dramático de fallo mecánico
 	Juice.shake(4.0)
 
@@ -253,7 +279,8 @@ func _on_core_hit(area: Area2D) -> void:
 func _on_antenna_hit(area: Area2D) -> void:
 	if not _is_bullet(area):
 		return
-	if not antenna_broken and phase != BossPhase.SECRET_THIRD:
+	# Solo en la ventana de decisión: antes, un disparo perdido a la antena se saltaba la pelea
+	if not antenna_broken and phase == BossPhase.OVERHEATING:
 		# Romper la antena roja de la Recicladora devuelve la radio de Nora
 		antenna_broken = true
 		antenna_sprite.modulate = Color(0.2, 0.2, 0.2)
@@ -267,6 +294,7 @@ func _on_antenna_hit(area: Area2D) -> void:
 func _trigger_secret_third_path() -> void:
 	phase = BossPhase.SECRET_THIRD
 	secret_timer = SECRET_TIME
+	$Hurtbox.set_deferred("monitorable", true)  # los disparos vuelven a aturdir
 	overheat_timer = 9999.0 # Cancelar explosión directa
 	decision_box.show()
 	secret_hint.show()
@@ -310,6 +338,10 @@ func _on_inhibitor_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		inhibitor_player_inside = false
 		inhibitor_held = 0.0
+
+# waves.gd barre todo Enemies al cerrar la oleada; tras liberar o tercer camino el jefe sigue vivo.
+func sweep() -> void:
+	queue_free()
 
 func _resolve(resolution_type: String) -> void:
 	if _resolved:
