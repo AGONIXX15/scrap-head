@@ -31,6 +31,30 @@ const WAVES := [
 	{"time": 40.0, "interval": 0.9, "burst": 3, "cap": 48, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 1.0, PRESS: 1.0}},
 	{"time": 40.0, "interval": 1.4, "burst": 6, "cap": MAX_ENEMIES, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 2.0, PRESS: 2.0}},
 ]
+# Capítulo de cada oleada: tarjeta de historia, tinte ambiental y semillas de piso/distribución
+const ZONES := [
+	{"name": "ZONA 1 · PATIO DE CHATARRA", "story": "ScrapHead despierta entre los restos.\nNora, por radio: \"Sal de ahí, chatarrita. Yo te guío.\"",
+		"tint": Color(0.48, 0.54, 0.64), "floor_seed": 6, "layout_seed": 11},
+	{"name": "ZONA 2 · CINTAS DE MONTAJE", "story": "La radio de Nora se corta a ratos.\nLas máquinas ya saben que estás despierto.",
+		"tint": Color(0.56, 0.52, 0.62), "floor_seed": 17, "layout_seed": 22},
+	{"name": "ZONA 3 · FUNDICIÓN", "story": "Nora asegura que una sola máquina mueve todo desde el fondo.\nHay que bajar más.",
+		"tint": Color(0.68, 0.5, 0.42), "floor_seed": 29, "layout_seed": 33},
+	{"name": "ZONA 4 · TÚNELES DE RECICLAJE", "story": "Una señal roja late en la oscuridad.\nEntre el ruido, la voz de Nora: \"Es ella... la Recicladora.\"",
+		"tint": Color(0.42, 0.55, 0.5), "floor_seed": 41, "layout_seed": 44},
+	{"name": "ZONA 5 · NÚCLEO DE LA RECICLADORA", "story": "El núcleo late bajo tus pies.\nAquí termina la máquina... o la última señal de Nora.",
+		"tint": Color(0.62, 0.42, 0.5), "floor_seed": 53, "layout_seed": 55},
+]
+const BARREL := preload("res://game/objects/barrel/barrel.tscn")
+const BARREL_COUNT := 8
+const SPOT_MARGIN := 90.0
+const SPOT_GAP := 56.0
+const SPOT_PLAYER_CLEAR := 120.0
+const SPOT_TRIES := 50
+const FADE_TIME := 0.5
+const CHAPTER_IN := 0.4
+const CHAPTER_HOLD := 3.0
+const CHAPTER_SIZE := 14
+const CHAPTER_OUTLINE := 4
 const ELITE_FROM_WAVE := 3
 const ELITE_CHANCE := 0.12
 const CHAIN_DELAY := 0.08
@@ -67,10 +91,20 @@ var active_lineage: Array = []
 @onready var player: Node2D = $"../Player"
 @onready var banner: Label = $UI/Banner
 @onready var clock: Label = $UI/Clock
+@onready var fade: ColorRect = $Cover/Fade
+@onready var chapter: Label = $Cover/Chapter
+@onready var ambient: CanvasModulate = $"../Ambient"
+@onready var floor_layer: TileMapLayer = $"../Floor"
+@onready var puddles: Node = $"../OilPuddles"
+@onready var decor: Node = $"../DecorObstacles"
+@onready var barrels: Node = $"../Barrels"
+
+var _hold: Tween
 
 func _ready() -> void:
 	_style(banner, BANNER_SIZE, BANNER_OUTLINE)
 	_style(clock, CLOCK_SIZE, CLOCK_OUTLINE)
+	_style(chapter, CHAPTER_SIZE, CHAPTER_OUTLINE)
 	banner.pivot_offset = banner.get_viewport_rect().size / 2.0
 	banner.modulate.a = 0.0
 	clock.hide()
@@ -83,6 +117,11 @@ func _process(delta: float) -> void:
 	_intensity = lerpf(_intensity, t, minf(1.0, MUSIC_SMOOTH * delta))
 	music.pitch_scale = lerpf(1.0, MUSIC_MAX_PITCH, _intensity)
 	_lowpass.cutoff_hz = lerpf(MUSIC_MIN_CUTOFF, MUSIC_MAX_CUTOFF, _intensity * _intensity)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Solo Enter: Espacio es dash y el click dispara.
+	if _hold and _hold.is_valid() and event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		_hold.custom_step(CHAPTER_HOLD)
 
 func _wait(t: float) -> void:
 	var tw := create_tween()
@@ -101,7 +140,61 @@ func _run() -> void:
 	all_waves_cleared.emit()
 	_show("¡SOBREVIVISTE!", AMBER)
 
+func _fade_to(a: float, node: CanvasItem = fade) -> void:
+	var tw := create_tween()
+	tw.tween_property(node, "modulate:a", a, FADE_TIME)
+	await tw.finished
+
+func _chapter(i: int) -> void:
+	var z: Dictionary = ZONES[i]
+	await _fade_to(1.0)
+	_apply_zone(i)
+	chapter.text = "%s\n\n%s" % [z.name, z.story]
+	var tw_in := create_tween()
+	tw_in.tween_property(chapter, "modulate:a", 1.0, CHAPTER_IN)
+	_hold = create_tween()
+	_hold.tween_interval(CHAPTER_HOLD)
+	await _hold.finished
+	tw_in.kill()
+	chapter.modulate.a = 0.0
+	await _fade_to(0.0)
+
+func _apply_zone(i: int) -> void:
+	var z: Dictionary = ZONES[i]
+	ambient.color = z.tint
+	floor_layer.paint(z.floor_seed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = z.layout_seed
+	# Tuberías y barreras se quedan fijas (pegadas a paredes / simétricas); solo se mueven las pilas de chatarra
+	var taken: Array[Vector2] = []
+	var piles: Array[Node] = []
+	for n in decor.get_children():
+		if n.name.begins_with("Scrap"):
+			piles.append(n)
+		else:
+			taken.append(n.position)
+	for n in puddles.get_children() + piles:
+		n.position = _spot(rng, taken)
+	# Los barriles explotados se liberaron: se reinstancian los 8
+	for b in barrels.get_children():
+		barrels.remove_child(b)
+		b.queue_free()
+	for n in BARREL_COUNT:
+		var b := BARREL.instantiate()
+		b.position = _spot(rng, taken)
+		barrels.add_child(b)
+
+func _spot(rng: RandomNumberGenerator, taken: Array[Vector2]) -> Vector2:
+	var p := Vector2.ZERO
+	for _t in SPOT_TRIES:
+		p = Vector2(rng.randf_range(SPOT_MARGIN, ARENA.x - SPOT_MARGIN), rng.randf_range(SPOT_MARGIN, ARENA.y - SPOT_MARGIN))
+		if p.distance_to(player.global_position) >= SPOT_PLAYER_CLEAR and taken.all(func(q: Vector2) -> bool: return q.distance_to(p) >= SPOT_GAP):
+			break
+	taken.append(p)
+	return p
+
 func _play(i: int) -> void:
+	await _chapter(i)
 	var w: Dictionary = WAVES[i]
 	_mix.clear()
 	for path in w.mix:
@@ -111,6 +204,7 @@ func _play(i: int) -> void:
 	wave_started.emit(i + 1)
 	_show("OLEADA %d" % (i + 1), ORANGE)
 	Sfx.play("wave_start")
+	clock.text = str(ceili(_left))
 	clock.show()
 	var acc := 0.0
 	while _left > 0.0:
@@ -133,7 +227,7 @@ func _play(i: int) -> void:
 	_show("¡OLEADA SUPERADA!" if i < WAVES.size() - 1 else "¡JEFE DERROTADO!", AMBER)
 	Sfx.play("wave_clear")
 	for e in enemies.get_children():
-		if is_instance_valid(e):
+		if is_instance_valid(e) and e.has_method("sweep"):
 			e.sweep()
 		await _wait(CHAIN_DELAY)
 	
@@ -164,7 +258,7 @@ func _evolve_population() -> void:
 func _spawn_boss_encounter() -> void:
 	# Limpiar enemigos menores de la arena antes del enfrentamiento
 	for e in enemies.get_children():
-		if is_instance_valid(e):
+		if is_instance_valid(e) and e.has_method("sweep"):
 			e.sweep()
 	await _wait(1.0)
 	

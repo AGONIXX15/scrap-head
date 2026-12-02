@@ -6,8 +6,11 @@ const FLOOR_SEED := 6
 const WEIGHTS := [30, 28, 8, 7, 6, 5, 4, 6, 6]
 
 func _ready() -> void:
+	paint(FLOOR_SEED)
+
+func paint(seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = FLOOR_SEED
+	rng.seed = seed
 	var total := 0
 	for w in WEIGHTS:
 		total += w
