@@ -22,6 +22,8 @@ var _player_dead := false
 
 @onready var panel: PanelContainer = %Panel
 @onready var title: Label = %Title
+@onready var slider_music: HSlider = %SliderMusic
+@onready var slider_sfx: HSlider = %SliderSfx
 @onready var btn_resume: Button = %BtnResume
 @onready var btn_restart: Button = %BtnRestart
 @onready var btn_quit: Button = %BtnQuit
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_setup_styles()
 	for b in [btn_resume, btn_restart, btn_quit]:
 		b.pressed.connect(Sfx.play.bind("ui_click"))
+	_bind_volume(slider_music, "Music")
+	_bind_volume(slider_sfx, "SFX")
 	btn_resume.pressed.connect(resume)
 	btn_restart.pressed.connect(restart)
 	btn_quit.pressed.connect(quit_game)
@@ -48,6 +52,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _can_pause():
 				pause()
 				get_viewport().set_input_as_handled()
+
+func _bind_volume(slider: HSlider, bus: String) -> void:
+	slider.value = 0.0 if Sound.is_bus_mute(bus) else Sound.get_bus_volume_linear(bus)
+	slider.value_changed.connect(func(v: float) -> void:
+		Sound.set_bus_volume_linear(bus, v)
+		Sound.set_bus_mute(bus, v <= 0.0))
 
 func _can_pause() -> bool:
 	return not (get_tree().paused or _player_dead)
@@ -90,6 +100,15 @@ func _setup_styles() -> void:
 	title.add_theme_color_override("font_color", AMBER)
 	title.add_theme_color_override("font_outline_color", OUTLINE_COLOR)
 	title.add_theme_constant_override("outline_size", TITLE_OUTLINE)
+
+	for lbl: Label in [slider_music.get_parent().get_child(0), slider_sfx.get_parent().get_child(0)]:
+		lbl.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
+		lbl.add_theme_color_override("font_color", TEXT_COLOR)
+		lbl.add_theme_color_override("font_outline_color", OUTLINE_COLOR)
+		lbl.add_theme_constant_override("outline_size", BUTTON_OUTLINE)
+	for sl in [slider_music, slider_sfx]:
+		sl.focus_entered.connect(func() -> void: sl.get_parent().get_child(0).add_theme_color_override("font_color", AMBER))
+		sl.focus_exited.connect(func() -> void: sl.get_parent().get_child(0).add_theme_color_override("font_color", TEXT_COLOR))
 
 	# Buttons
 	for btn: Button in [btn_resume, btn_restart, btn_quit]:
