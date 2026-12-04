@@ -175,7 +175,8 @@ func _spawn_boss_encounter() -> void:
 	
 	var boss_scene: PackedScene = load(RECICLADORA)
 	var boss: Recicladora = boss_scene.instantiate()
-	boss.global_position = ARENA / 2.0
+	# Lejos del jugador: aparecer encima de él quitaba vida por contacto al instante
+	boss.global_position = Vector2(ARENA.x / 2.0, 160.0 if player.global_position.y > ARENA.y / 2.0 else ARENA.y - 160.0)
 	enemies.add_child(boss)
 	
 	# Esperar resolución de la decisión del jefe (destruir, liberar, reventar o tercer camino)
