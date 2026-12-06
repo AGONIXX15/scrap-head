@@ -55,6 +55,12 @@ custom_minimum_size = Vector2(140, 26)
 layout_mode = 2
 text = "Reintentar"
 
+[node name="BtnTitle" type="Button" parent="Center/Panel/Margin/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 26)
+layout_mode = 2
+text = "Volver al título"
+
 [node name="BtnQuit" type="Button" parent="Center/Panel/Margin/Column/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 26)

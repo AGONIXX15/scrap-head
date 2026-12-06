@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Texture2D" path="res://game/level/sprites/floor_atlas.png" id="2"]
 [ext_resource type="Texture2D" path="res://game/level/sprites/decor.png" id="5"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://game/hud/hud.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://game/hud/pause_menu.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://game/hud/defeat_screen.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/hud/victory_screen.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://game/objects/barrel/barrel.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://game/objects/oil_puddle/oil_puddle.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://game/level/decor/scrap_pile_large.tscn" id="13"]
@@ -309,6 +310,8 @@ mouse_filter = 2
 [node name="PauseMenu" parent="." instance=ExtResource("9")]
 
 [node name="DefeatScreen" parent="." instance=ExtResource("10")]
+
+[node name="VictoryScreen" parent="." instance=ExtResource("19")]
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("music")

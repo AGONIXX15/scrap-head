@@ -2,6 +2,7 @@ class_name DefeatScreen extends CanvasLayer
 
 signal retried
 
+const TITLE_SCENE := "res://game/menu/title_screen.tscn"
 const RED := Color("ff5a4a")
 const OUTLINE_COLOR := Color("1a1030")
 const TEXT_COLOR := Color("dce0ea")
@@ -28,6 +29,7 @@ const FADE_TIME := 0.25
 @onready var title: Label = %Title
 @onready var hint: Label = %Hint
 @onready var btn_retry: Button = %BtnRetry
+@onready var btn_title: Button = %BtnTitle
 @onready var btn_quit: Button = %BtnQuit
 
 var _active := false
@@ -38,6 +40,9 @@ func _ready() -> void:
 	_setup_styles()
 	btn_retry.pressed.connect(Sfx.play.bind("ui_click"))
 	btn_retry.pressed.connect(restart)
+	if btn_title:
+		btn_title.pressed.connect(Sfx.play.bind("ui_click"))
+		btn_title.pressed.connect(go_to_title)
 	if btn_quit:
 		btn_quit.pressed.connect(Sfx.play.bind("ui_click"))
 		btn_quit.pressed.connect(quit_game)
@@ -84,6 +89,11 @@ func restart() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
+func go_to_title() -> void:
+	_active = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
 func quit_game() -> void:
 	_active = false
 	get_tree().paused = false
@@ -113,7 +123,7 @@ func _setup_styles() -> void:
 		hint.add_theme_constant_override("outline_size", HINT_OUTLINE)
 
 	# Buttons
-	for btn: Button in [btn_retry, btn_quit]:
+	for btn: Button in [btn_retry, btn_title, btn_quit]:
 		if btn:
 			_style_button(btn)
 
