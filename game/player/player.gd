@@ -345,6 +345,8 @@ func _recalc() -> void:
 		speed_mult = _oil_factor
 
 func _shoot(direction: Vector2) -> void:
+	if has_effect("lanzallamas"):
+		return
 	Sound.play_shoot()
 	var shotgun := effect_count("escopeta")
 	var n := mini(1 + effect_count("gemelo") + SHOTGUN_PELLETS * shotgun, MAX_SHOTS)
