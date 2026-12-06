@@ -119,9 +119,9 @@ Como jugador quiero un jefe en la oleada 5 para tener un final memorable.
 
 ### HU-13 Victoria y derrota
 Como jugador quiero pantallas de victoria y derrota con reintento para volver a jugar.
-- [ ] Pantalla de victoria al derrotar al jefe.
-- [ ] Pantalla de derrota con vida 0.
-- [ ] Ambas permiten reintentar o volver al título.
+- [x] Pantalla de victoria al derrotar al jefe.
+- [x] Pantalla de derrota con vida 0.
+- [x] Ambas permiten reintentar o volver al título.
 
 ### HU-14 Pulido
 Como jugador quiero efectos y ajustes finales para que el juego se sienta bien.
