@@ -82,6 +82,12 @@ func absorb() -> bool:
 func thorns() -> void:
 	var n: int = player.effect_count("espinas")
 	if n > 0:
+		var fx := ArmFx.EXPLOSION.instantiate()
+		fx.global_position = player.global_position
+		fx.scale = Vector2.ONE * 0.75
+		get_tree().current_scene.add_child.call_deferred(fx)
+		Sfx.play("explosion", player.global_position)
+		Juice.shake(2.0)
 		for e: Node2D in Spatial.near(player.global_position, THORNS_RADIUS):
 			e.hit(n, player.global_position.direction_to(e.global_position))
 

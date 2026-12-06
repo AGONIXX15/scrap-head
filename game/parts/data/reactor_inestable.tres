@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Part" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/parts/part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/part_back_motor.png" id="2"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/acc_back_luces.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+name = "Reactor inestable"
+slot = "back"
+rarity = 1
+description = "Explota al recibir daño, hiriendo a los enemigos cercanos. No agitar."
+texture = ExtResource("2")
+stats = {}
+accessories = Array[Texture2D]([ExtResource("3")])
+effects = Array[String](["espinas"])
