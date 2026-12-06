@@ -1,7 +1,7 @@
 extends Node2D
 
 const MUSIC_SILENT_DB := -60.0
-const NEXT_SCENE := "res://game/level/main.tscn"
+const NEXT_SCENE := "res://game/menu/title_screen.tscn"
 const ANIM_NAME := "intro"
 const SKIP_FADE := 0.3
 const ROBOT_SCALE := 4.0
