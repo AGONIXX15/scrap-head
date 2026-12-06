@@ -1,0 +1,165 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/menu/title_screen.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/intro/sprites/dump_sky.png" id="2"]
+[ext_resource type="Texture2D" path="res://game/intro/sprites/dump_far.png" id="3"]
+[ext_resource type="Texture2D" path="res://game/intro/sprites/dump_mid.png" id="4"]
+[ext_resource type="Texture2D" path="res://game/intro/sprites/dump_front.png" id="5"]
+[ext_resource type="Texture2D" path="res://game/intro/sprites/title.png" id="6"]
+[ext_resource type="AudioStream" path="res://game/menu/audio/menu_music.ogg" id="7"]
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sky" type="TextureRect" parent="Backdrop"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2")
+stretch_mode = 6
+
+[node name="Far" type="TextureRect" parent="Backdrop"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 820.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = ExtResource("3")
+
+[node name="Mid" type="TextureRect" parent="Backdrop"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 1040.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = ExtResource("4")
+
+[node name="Front" type="TextureRect" parent="Backdrop"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 1300.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.1, 0.48)
+
+[node name="Logo" type="TextureRect" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 48.0
+offset_right = 180.0
+offset_bottom = 112.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 122.0
+offset_right = 160.0
+offset_bottom = 140.0
+grow_horizontal = 2
+text = "SCRAP HEAD"
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -156.0
+offset_right = 76.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="BtnPlay" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 30)
+layout_mode = 2
+text = "Jugar"
+
+[node name="BtnQuit" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 30)
+layout_mode = 2
+text = "Salir"
+
+[node name="Hint" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -34.0
+offset_right = 160.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "WASD: Mover  |  Mouse: Apuntar y disparar  |  ESC: Pausa"
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+volume_db = -6.0
+autoplay = true
+bus = &"Music"

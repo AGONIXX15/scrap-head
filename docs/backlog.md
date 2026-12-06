@@ -100,8 +100,8 @@ Como jugador quiero un taller entre oleadas para armar mi robot.
 
 ### HU-07 Pantalla de título
 Como jugador quiero una pantalla de título para empezar la partida de forma clara.
-- [ ] Muestra el nombre del juego y botones Jugar y Salir.
-- [ ] Jugar carga la arena.
+- [x] Muestra el nombre del juego y botones Jugar y Salir.
+- [x] Jugar carga la arena.
 
 ### HU-09 Variedad de enemigos
 Como jugador quiero distintos tipos de enemigos para variar mi estrategia.
