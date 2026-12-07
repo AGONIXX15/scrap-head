@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Part" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/parts/part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/part_shoulder_turret.png" id="2"]
+[ext_resource type="PackedScene" path="res://game/parts/shoulder_turret/shoulder_turret.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+name = "Torreta de hombro"
+slot = "shoulder"
+rarity = 2
+description = "Segunda arma automática montada sobre tu hombro. Dispara sin descanso al enemigo más cercano."
+texture = ExtResource("2")
+stats = {}
+scene = ExtResource("3")
+effects = Array[String](["torreta_hombro"])

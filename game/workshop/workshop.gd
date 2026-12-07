@@ -23,7 +23,7 @@ const SKIP_REWARD := 10
 
 const RARITY_NAMES := ["CHATARRA", "REPARADA", "LEGENDARIA"]
 const RARITY_COLORS := [Color("a0a6b8"), Color("82beff"), Color("ffd64a")]
-const SLOT_NAMES := {Part.HEAD: "Cabeza", Part.ARM: "Brazo", Part.LEGS: "Piernas", Part.BACK: "Espalda"}
+const SLOT_NAMES := {Part.HEAD: "Cabeza", Part.ARM: "Brazo", Part.LEGS: "Piernas", Part.BACK: "Espalda", Part.SHOULDER: "Hombro"}
 const STAT_NAMES := {"speed": "Velocidad", "max_hp": "Vida", "damage": "Daño", "fire_rate": "Cadencia",
 		"range": "Alcance", "pierce": "Perforación", "auto_aim": "Autoapuntado", "ignore_oil": "Ignora aceite", "bounces": "Rebotes"}
 const LOWER_IS_BETTER := ["fire_rate"]
@@ -165,7 +165,7 @@ func _center_stage() -> void:
 func _build_preview() -> void:
 	robot.scale = PREVIEW_SCALE
 	_layers = {Part.HEAD: %Head, Part.ARM: %Arm, Part.LEGS: %Legs,
-			Part.BACK: %Back}
+			Part.BACK: %Back, Part.SHOULDER: %Shoulder}
 	%Torso.texture = player.torso.texture
 	for slot in _layers:
 		var src: Sprite2D = player.layers[slot]
@@ -243,7 +243,7 @@ func _roll() -> Array[Part]:
 		var fresh := left.filter(func(p: Part): return p.slot not in slots)
 		var p: Part
 		if fresh.is_empty() or randf() < generated:
-			var free := SLOT_NAMES.keys().filter(func(s: String): return s not in slots)
+			var free := PartGenerator.SHAPES.keys().filter(func(s: String): return s not in slots)
 			p = PartGenerator.make(free.pick_random(), _roll_rarity(), wave)
 		else:
 			p = _pick(fresh)

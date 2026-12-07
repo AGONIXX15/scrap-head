@@ -77,6 +77,9 @@ hframes = 2
 texture = ExtResource("8")
 hframes = 4
 
+[node name="Shoulder" type="Sprite2D" parent="Rig/Body"]
+hframes = 4
+
 [node name="Sparks" type="CPUParticles2D" parent="."]
 emitting = false
 amount = 16

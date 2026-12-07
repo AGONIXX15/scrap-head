@@ -103,6 +103,10 @@ position = Vector2(5, 3)
 [node name="Head" type="Sprite2D" parent="Layout/Column/Stage/Pivot/Robot"]
 unique_name_in_owner = true
 
+[node name="Shoulder" type="Sprite2D" parent="Layout/Column/Stage/Pivot/Robot"]
+unique_name_in_owner = true
+hframes = 4
+
 [node name="Sparks" type="CPUParticles2D" parent="Layout/Column/Stage/Pivot"]
 unique_name_in_owner = true
 emitting = false

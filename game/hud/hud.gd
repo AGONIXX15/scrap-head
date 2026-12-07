@@ -1,17 +1,19 @@
 class_name HUD extends CanvasLayer
 
-const SLOTS: Array[String] = [Part.HEAD, Part.ARM, Part.LEGS, Part.BACK]
+const SLOTS: Array[String] = [Part.HEAD, Part.ARM, Part.LEGS, Part.BACK, Part.SHOULDER]
 const SLOT_NAMES := {
 	Part.HEAD: "CABEZA",
 	Part.ARM: "BRAZO",
 	Part.LEGS: "TRACCIÓN",
 	Part.BACK: "ESPALDA",
+	Part.SHOULDER: "HOMBRO",
 }
 const SLOT_TITLES := {
 	Part.HEAD: "Cabeza",
 	Part.ARM: "Brazo",
 	Part.LEGS: "Tracción",
 	Part.BACK: "Espalda",
+	Part.SHOULDER: "Hombro",
 }
 
 const FRAMES := [
