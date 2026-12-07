@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Part" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/parts/part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/part_arm_canon.png" id="2"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/acc_arm_radiador.png" id="3"]
+[ext_resource type="PackedScene" path="res://game/parts/flamethrower/flamethrower.tscn" id="4"]
+
+[resource]
+script = ExtResource("1")
+name = "Lanzallamas"
+slot = "arm"
+rarity = 1
+description = "Lanza un cono de fuego continuo que quema a todo lo que tenga delante."
+texture = ExtResource("2")
+stats = {}
+scene = ExtResource("4")
+accessories = Array[Texture2D]([ExtResource("3")])
+effects = Array[String](["lanzallamas"])
+set_id = "asalto"

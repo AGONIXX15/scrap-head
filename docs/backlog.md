@@ -65,7 +65,7 @@ Como jugador quiero que las piezas que equipo se vean en mi robot y cambien mis 
 - [x] El cuerpo base cambia (oxidado, reparado, pulido) según las piezas equipadas.
 - [x] Hay 4 piezas de ejemplo: Visor de torreta, Taladro, Orugas de tanque y Mini dron escolta.
 - [x] Las piezas se obtienen en el taller (HU-11), no del suelo.
-- [ ] Resto del catálogo (ver GDD, sección Piezas).
+- [x] Resto del catálogo (ver GDD, sección Piezas).
 
 ### HU-16 Animaciones
 Como jugador quiero personajes y efectos animados para que el juego se vea vivo.

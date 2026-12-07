@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Part" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/parts/part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/part_arm_canon.png" id="2"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/acc_arm_tubo.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+name = "Cañón doble"
+slot = "arm"
+rarity = 1
+description = "Dispara 2 balas en V con cada tiro. El doble de plomo, el doble de ruido."
+texture = ExtResource("2")
+stats = {}
+accessories = Array[Texture2D]([ExtResource("3")])
+effects = Array[String](["gemelo"])
+set_id = "asalto"

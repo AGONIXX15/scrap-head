@@ -8,7 +8,7 @@ signal died
 const BULLET := preload("res://game/weapons/bullet/bullet.tscn")
 const BODIES := [preload("res://game/player/sprites/body_0.png"), preload("res://game/player/sprites/body_1.png"),
 		preload("res://game/player/sprites/body_2.png")]
-const BODY_BY_PARTS := [0, 0, 1, 1, 2]
+const BODY_BY_PARTS := [0, 0, 1, 1, 2, 2]
 const MIN_FIRE_RATE := 0.08
 const MIN_HP := 1
 const INVULN_TIME := 0.6
@@ -86,12 +86,13 @@ const VAMPIRE_KILLS := 12  # muertes por vida con una copia; baja 3 por copia ex
 @onready var arm_sprite: Sprite2D = $Rig/Body/Arm/Sprite
 @onready var muzzle: Sprite2D = $Rig/Body/Arm/Muzzle
 @onready var head: Sprite2D = $Rig/Body/Head
+@onready var shoulder: Sprite2D = $Rig/Body/Shoulder
 @onready var dust: CPUParticles2D = $Dust
 @onready var sparks: CPUParticles2D = $Sparks
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var player_light: PointLight2D = get_node_or_null("PlayerLight")
 @onready var core_light: PointLight2D = get_node_or_null("CoreLight")
-@onready var layers := {Part.HEAD: head, Part.ARM: arm_sprite, Part.LEGS: legs, Part.BACK: back}
+@onready var layers := {Part.HEAD: head, Part.ARM: arm_sprite, Part.LEGS: legs, Part.BACK: back, Part.SHOULDER: shoulder}
 
 var speed: float
 var max_hp: int
@@ -196,11 +197,13 @@ func _physics_process(delta: float) -> void:
 	_anim += delta * ((WALK_FPS * speed_mult) if moving else IDLE_FPS)
 	legs.frame = WALK_FIRST + int(_anim) % WALK_FRAMES if moving else int(_anim) % IDLE_FRAMES
 	var bob: int = BOB_WALK[int(_anim) % WALK_FRAMES] if moving else BOB_IDLE[int(_anim) % IDLE_FRAMES]
-	for n in [torso, back, head]:
+	for n in [torso, back, shoulder, head]:
 		n.position.y = bob
 	arm.position.y = SHOULDER_Y + bob
 	head.frame = int(_clock * LAYER_FPS) % head.hframes
 	back.frame = int(_clock * LAYER_FPS) % back.hframes
+	if shoulder.texture:
+		shoulder.frame = int(_clock * LAYER_FPS) % maxi(shoulder.hframes, 1)
 	arm_sprite.frame = int(_clock * ARM_FPS) % arm_sprite.hframes
 
 	if _invuln > 0.0:
@@ -230,6 +233,7 @@ func take_damage(n: int) -> void:
 func equip(part: Part) -> void:
 	if hp == 0:
 		return
+	var prev_sets := PartSets.active_sets(parts)
 	parts[part.slot] = part
 	var layer: Sprite2D = layers[part.slot]
 	layer.texture = part.texture
@@ -247,6 +251,7 @@ func equip(part: Part) -> void:
 	hp = clampi(hp + max_hp - old_max, MIN_HP, max_hp)
 	hp_changed.emit(hp, max_hp)
 	torso.texture = BODIES[BODY_BY_PARTS[parts.size()]]
+	_apply_set_paint(prev_sets)
 	_update_lighting()
 	_flash()
 	_squash(EQUIP_SQUASH, EQUIP_SQUASH_TIME)
@@ -327,7 +332,29 @@ func _stat(key: String) -> float:
 	var s := 0.0
 	for p: Part in parts.values():
 		s += float(p.stats.get(key, 0))  # auto_aim: true cuenta como 1
+	s += PartSets.bonus_stat(parts, key)
 	return s
+
+func _apply_set_paint(prev_sets: Dictionary) -> void:
+	var active := PartSets.active_sets(parts)
+	var primary := PartSets.primary_active(parts)
+	if primary.is_empty():
+		torso.material = null
+		for slot in layers:
+			var p: Part = parts.get(slot)
+			layers[slot].material = PartGenerator.material_for(p, float(p.frames())) if p else null
+		return
+	var unified := PartSets.paint_material(primary.key)
+	torso.material = unified
+	for slot in layers:
+		var p: Part = parts.get(slot)
+		if p and active.has(PartSets.key_for(p)):
+			layers[slot].material = PartSets.paint_material(PartSets.key_for(p))
+		else:
+			layers[slot].material = unified
+	for k in active:
+		if not prev_sets.has(k):
+			_float_text("¡SET %s!" % active[k].name.to_upper())
 
 func _recalc() -> void:
 	speed = base_speed + _stat("speed")
@@ -345,6 +372,8 @@ func _recalc() -> void:
 		speed_mult = _oil_factor
 
 func _shoot(direction: Vector2) -> void:
+	if has_effect("lanzallamas"):
+		return
 	Sound.play_shoot()
 	var shotgun := effect_count("escopeta")
 	var n := mini(1 + effect_count("gemelo") + SHOTGUN_PELLETS * shotgun, MAX_SHOTS)
@@ -412,7 +441,7 @@ func _disassemble() -> void:
 	rig.modulate.a = 1.0
 	for e in _extras.values():
 		e.queue_free()
-	for n: Node2D in [legs, torso, back, arm, head]:
+	for n: Node2D in [legs, torso, back, arm, shoulder, head]:
 		var fly := Vector2.from_angle(randf() * TAU) * randf_range(DEBRIS_DIST_MIN, DEBRIS_DIST_MAX)
 		var t := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_property(n, "position", n.position + fly + DEBRIS_LIFT, DEBRIS_TIME)

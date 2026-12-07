@@ -14,3 +14,4 @@ stats = {
 rarity = 1
 description = "Dispara 5 perdigones en abanico. Devastadora a corta distancia."
 effects = Array[String](["escopeta"])
+set_id = "asalto"

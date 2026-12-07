@@ -12,3 +12,4 @@ texture = ExtResource("2")
 stats = {"speed": 70.0, "max_hp": -2}
 rarity = 0
 description = "Rapidísimo, pero un bache y te vas al suelo. Equilibrio no incluido."
+set_id = "velocidad"

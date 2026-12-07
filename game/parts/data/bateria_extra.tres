@@ -13,3 +13,4 @@ stats = {
 }
 rarity = 0
 description = "Celdas de energía de repuesto. Más aguante para recibir impactos."
+set_id = "blindaje"

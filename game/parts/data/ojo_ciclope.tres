@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Part" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/parts/part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/parts/sprites/part_head_ciclope.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+name = "Ojo de cíclope"
+slot = "head"
+rarity = 1
+description = "15% de probabilidad de crítico (x2 daño). Un solo ojo, puntería letal."
+texture = ExtResource("2")
+stats = {}
+effects = Array[String](["ciclopeo"])
+set_id = "asalto"

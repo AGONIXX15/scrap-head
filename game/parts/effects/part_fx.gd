@@ -4,7 +4,7 @@ class_name PartFx extends Node2D
 const PATCH := preload("res://game/parts/effects/ground_patch.tscn")
 const MINE := preload("res://game/parts/effects/mine.tscn")
 const SAW := preload("res://game/parts/effects/saw.tscn")
-const IDS := ["rastro_fuego", "rastro_aceite", "minas", "pisoton", "sierra_orbital", "escudo", "regenerador", "radar"]
+const IDS := ["rastro_fuego", "rastro_aceite", "minas", "pisoton", "sierra_orbital", "escudo", "escudo_nevera", "regenerador", "radar"]
 const TRAIL_STEP := 40.0
 const MAX_PATCHES := 14
 const FIRE_LIFE := 2.5
@@ -18,6 +18,7 @@ const STOMP_RADIUS_PER := 10.0
 const STOMP_SHAKE := 1.5
 const MAX_SAWS := 6
 const SHIELD_EVERY := 8.0
+const FRIDGE_SHIELD_EVERY := 5.0
 const SHIELD_RADIUS := 15.0
 const SHIELD_COLOR := Color("6fd8ff")
 const REGEN_EVERY := 10.0
@@ -58,7 +59,7 @@ func refresh() -> void:
 		_mines.clear()
 	set_process(IDS.any(func(id: String): return _n[id] > 0))
 	_last_pos = player.global_position
-	if _n.escudo == 0:
+	if _n.escudo == 0 and _n.escudo_nevera == 0:
 		_shield_up = false
 		_shield_t = 0.0
 	for s in get_children():
@@ -70,18 +71,31 @@ func refresh() -> void:
 		add_child(s)
 	queue_redraw()
 
-# Escudo de Blindado: true si absorbe el golpe.
+# Escudo de Blindado / Puerta de nevera: true si absorbe el golpe.
+func _shield_cooldown() -> float:
+	if _n.escudo_nevera > 0 and _n.escudo > 0:
+		return minf(FRIDGE_SHIELD_EVERY / _n.escudo_nevera, SHIELD_EVERY / _n.escudo)
+	if _n.escudo_nevera > 0:
+		return FRIDGE_SHIELD_EVERY / _n.escudo_nevera
+	return SHIELD_EVERY / maxi(_n.escudo, 1)
+
 func absorb() -> bool:
 	if not _shield_up:
 		return false
 	_shield_up = false
-	_shield_t = SHIELD_EVERY / _n.escudo
+	_shield_t = _shield_cooldown()
 	queue_redraw()
 	return true
 
 func thorns() -> void:
 	var n: int = player.effect_count("espinas")
 	if n > 0:
+		var fx := ArmFx.EXPLOSION.instantiate()
+		fx.global_position = player.global_position
+		fx.scale = Vector2.ONE * 0.75
+		get_tree().current_scene.add_child.call_deferred(fx)
+		Sfx.play("explosion", player.global_position)
+		Juice.shake(2.0)
 		for e: Node2D in Spatial.near(player.global_position, THORNS_RADIUS):
 			e.hit(n, player.global_position.direction_to(e.global_position))
 
@@ -112,7 +126,7 @@ func _process(delta: float) -> void:
 		_stomp -= delta
 		if _stomp <= 0.0:
 			_do_stomp(pos)
-	if _n.escudo > 0 and not _shield_up:
+	if (_n.escudo > 0 or _n.escudo_nevera > 0) and not _shield_up:
 		_shield_t -= delta
 		if _shield_t <= 0.0:
 			_shield_up = true
@@ -157,8 +171,9 @@ func _do_stomp(pos: Vector2) -> void:
 
 func _draw() -> void:
 	if _shield_up:
-		draw_circle(Vector2.ZERO, SHIELD_RADIUS, Color(SHIELD_COLOR, 0.15))
-		draw_arc(Vector2.ZERO, SHIELD_RADIUS, 0.0, TAU, 24, SHIELD_COLOR, 1.0)
+		var fridge: bool = _n.get("escudo_nevera", 0) > 0
+		draw_circle(Vector2.ZERO, SHIELD_RADIUS, Color(SHIELD_COLOR, 0.22 if fridge else 0.15))
+		draw_arc(Vector2.ZERO, SHIELD_RADIUS, 0.0, TAU, 24, SHIELD_COLOR, 1.8 if fridge else 1.0)
 	if _n.get("radar", 0) > 0:
 		var cam := get_viewport().get_camera_2d()
 		if cam == null:

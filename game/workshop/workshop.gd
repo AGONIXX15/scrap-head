@@ -23,7 +23,7 @@ const SKIP_REWARD := 10
 
 const RARITY_NAMES := ["CHATARRA", "REPARADA", "LEGENDARIA"]
 const RARITY_COLORS := [Color("a0a6b8"), Color("82beff"), Color("ffd64a")]
-const SLOT_NAMES := {Part.HEAD: "Cabeza", Part.ARM: "Brazo", Part.LEGS: "Piernas", Part.BACK: "Espalda"}
+const SLOT_NAMES := {Part.HEAD: "Cabeza", Part.ARM: "Brazo", Part.LEGS: "Piernas", Part.BACK: "Espalda", Part.SHOULDER: "Hombro"}
 const STAT_NAMES := {"speed": "Velocidad", "max_hp": "Vida", "damage": "Daño", "fire_rate": "Cadencia",
 		"range": "Alcance", "pierce": "Perforación", "auto_aim": "Autoapuntado", "ignore_oil": "Ignora aceite", "bounces": "Rebotes"}
 const LOWER_IS_BETTER := ["fire_rate"]
@@ -165,7 +165,7 @@ func _center_stage() -> void:
 func _build_preview() -> void:
 	robot.scale = PREVIEW_SCALE
 	_layers = {Part.HEAD: %Head, Part.ARM: %Arm, Part.LEGS: %Legs,
-			Part.BACK: %Back}
+			Part.BACK: %Back, Part.SHOULDER: %Shoulder}
 	%Torso.texture = player.torso.texture
 	for slot in _layers:
 		var src: Sprite2D = player.layers[slot]
@@ -177,12 +177,34 @@ func _show_part(part: Part) -> void:
 	l.texture = part.texture
 	l.hframes = part.frames()
 	PartGenerator.dress(l, part)
+	var sim: Dictionary = player.parts.duplicate()
+	sim[part.slot] = part
+	_apply_preview_paint(sim)
 
 func _restore(slot: String) -> void:
 	var l: Sprite2D = _layers[slot]
 	l.texture = _base[slot][0]
 	l.hframes = _base[slot][1]
 	PartGenerator.dress(l, player.parts.get(slot))
+	_apply_preview_paint(player.parts)
+
+func _apply_preview_paint(sim_parts: Dictionary) -> void:
+	var primary := PartSets.primary_active(sim_parts)
+	if primary.is_empty():
+		%Torso.material = null
+		for s in _layers:
+			var p: Part = sim_parts.get(s)
+			_layers[s].material = PartGenerator.material_for(p, float(p.frames())) if p else null
+		return
+	var unified := PartSets.paint_material(primary.key)
+	var active := PartSets.active_sets(sim_parts)
+	%Torso.material = unified
+	for s in _layers:
+		var p: Part = sim_parts.get(s)
+		if p and active.has(PartSets.key_for(p)):
+			_layers[s].material = PartSets.paint_material(PartSets.key_for(p))
+		else:
+			_layers[s].material = unified
 
 func _clear_cards() -> void:
 	for c in _cards:
@@ -243,7 +265,7 @@ func _roll() -> Array[Part]:
 		var fresh := left.filter(func(p: Part): return p.slot not in slots)
 		var p: Part
 		if fresh.is_empty() or randf() < generated:
-			var free := SLOT_NAMES.keys().filter(func(s: String): return s not in slots)
+			var free := PartGenerator.SHAPES.keys().filter(func(s: String): return s not in slots)
 			p = PartGenerator.make(free.pick_random(), _roll_rarity(), wave)
 		else:
 			p = _pick(fresh)
@@ -321,6 +343,14 @@ func _make_card(i: int, part: Part) -> Control:
 	box.add_child(desc)
 	for d in _diff(part):
 		box.add_child(_label(d[0], TEXT_SIZE, d[1], true))
+	var set_key := PartSets.key_for(part)
+	if not set_key.is_empty():
+		var info := PartSets.info_for(set_key)
+		var sim: Dictionary = player.parts.duplicate()
+		sim[part.slot] = part
+		var new_count: int = PartSets.counts(sim).get(set_key, 0)
+		var set_txt := "Set %s (%d/2: %s)" % [info.name, new_count, info.desc] if new_count >= PartSets.MIN_PIECES else "Set %s (%d/2)" % [info.name, new_count]
+		box.add_child(_label(set_txt, TEXT_SIZE, info.color, true))
 	var cur: Part = player.parts.get(part.slot)
 	box.add_child(_label("reemplaza: %s" % (cur.name if cur else "ranura libre"), TEXT_SIZE, MUTED_COLOR, true))
 
