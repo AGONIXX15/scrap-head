@@ -23,13 +23,13 @@ const MUSIC_MAX_PITCH := 1.1
 const MUSIC_MIN_CUTOFF := 900.0
 const MUSIC_MAX_CUTOFF := 20000.0
 const MUSIC_SMOOTH := 1.5
-# time: duración (s), interval: segundos entre tandas, burst: enemigos por tanda, cap: tope de vivos
+# time: duración (s), spawn_time: ventana de aparición (s), interval: segundos entre tandas, burst: enemigos por tanda, cap: tope de vivos
 const WAVES := [
-	{"time": 40.0, "interval": 1.4, "burst": 1, "cap": 12, "mix": {OXIDADO: 1.0}},
-	{"time": 40.0, "interval": 1.2, "burst": 1, "cap": 16, "mix": {OXIDADO: 3.0, SPARK: 2.0}},
-	{"time": 40.0, "interval": 1.0, "burst": 2, "cap": 32, "mix": {OXIDADO: 3.0, SPARK: 2.0, RIVETER: 1.0}},
-	{"time": 40.0, "interval": 0.9, "burst": 3, "cap": 48, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 1.0, PRESS: 1.0}},
-	{"time": 40.0, "interval": 1.4, "burst": 6, "cap": MAX_ENEMIES, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 2.0, PRESS: 2.0}},
+	{"time": 40.0, "spawn_time": 28.0, "interval": 1.35, "burst": 1, "cap": 12, "mix": {OXIDADO: 1.0}},
+	{"time": 40.0, "spawn_time": 28.0, "interval": 1.25, "burst": 2, "cap": 18, "mix": {OXIDADO: 3.0, SPARK: 2.0}},
+	{"time": 40.0, "spawn_time": 28.0, "interval": 1.05, "burst": 2, "cap": 28, "mix": {OXIDADO: 3.0, SPARK: 2.0, RIVETER: 1.2}},
+	{"time": 40.0, "spawn_time": 28.0, "interval": 0.95, "burst": 3, "cap": 40, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 1.5, PRESS: 1.2}},
+	{"time": 40.0, "spawn_time": 28.0, "interval": 1.15, "burst": 4, "cap": 52, "mix": {OXIDADO: 4.0, SPARK: 3.0, RIVETER: 2.0, PRESS: 2.0}},
 ]
 # Capítulo de cada oleada: tarjeta de historia, tinte ambiental y semillas de piso/distribución
 const ZONES := [
@@ -66,11 +66,14 @@ const BANNER_IN := 0.3
 const BANNER_HOLD := 1.8
 const BANNER_OUT := 0.4
 const BANNER_START_SCALE := 2.5
-const CLOCK_SIZE := 16
-const CLOCK_OUTLINE := 4
-const CLOCK_TOP := 6.0
+const CLOCK_SIZE := 24
+const CLOCK_OUTLINE := 6
+const CLOCK_TOP := 10.0
+const WARN_LAST_SECONDS := 5.0
+const EARLY_BONUS_PER_SEC := 1.0
 const AMBER := Color("ffb02e")
 const ORANGE := Color("ff7a1a")
+const RED_WARN := Color("ff394d")
 const OUTLINE_COLOR := Color("1a1030")
 
 @export var duration_mult := 1.0
@@ -193,6 +196,11 @@ func _spot(rng: RandomNumberGenerator, taken: Array[Vector2]) -> Vector2:
 	taken.append(p)
 	return p
 
+func compute_early_bonus(remaining_seconds: float) -> int:
+	if remaining_seconds <= 0.0:
+		return 0
+	return maxi(1, ceili(remaining_seconds * EARLY_BONUS_PER_SEC))
+
 func _play(i: int) -> void:
 	await _chapter(i)
 	var w: Dictionary = WAVES[i]
@@ -201,30 +209,60 @@ func _play(i: int) -> void:
 		_mix[load(path)] = w.mix[path]
 	_cap = w.cap
 	_left = w.time * duration_mult
+	var spawn_left: float = w.get("spawn_time", w.time * 0.7) * duration_mult
+	var spawning_done := false
+	var cleared_early := false
+	var last_warn_sec := -1
 	wave_started.emit(i + 1)
-	_show("OLEADA %d" % (i + 1), ORANGE)
+	_show("OLEADA %d\n¡SOBREVIVE!" % (i + 1), ORANGE)
 	Sfx.play("wave_start")
-	clock.text = str(ceili(_left))
+	clock.add_theme_color_override("font_color", AMBER)
+	clock.scale = Vector2.ONE
+	clock.text = "%ds" % ceili(_left)
 	clock.show()
 	var acc := 0.0
 	while _left > 0.0:
 		var dt: float = await tick
 		_left -= dt
-		acc += dt
-		clock.text = str(ceili(maxf(_left, 0.0)))
-		if acc >= w.interval:
-			acc = 0.0
-			for n in w.burst:
-				_spawn(i + 1)
+		spawn_left -= dt
+		var sec := ceili(maxf(_left, 0.0))
+		clock.text = "%ds" % sec
+		if _left <= WARN_LAST_SECONDS and _left > 0.0 and sec != last_warn_sec:
+			last_warn_sec = sec
+			clock.add_theme_color_override("font_color", RED_WARN)
+			Sfx.play("beep", Vector2.INF, 1.0 + (5 - sec) * 0.08)
+			clock.pivot_offset = clock.size * 0.5
+			clock.scale = Vector2(1.25, 1.25)
+			create_tween().tween_property(clock, "scale", Vector2.ONE, 0.25)
+		if spawn_left > 0.0:
+			acc += dt
+			if acc >= w.interval:
+				acc = 0.0
+				for n in w.burst:
+					_spawn(i + 1)
+		else:
+			spawning_done = true
+		if spawning_done and enemies.get_child_count() == 0 and get_tree().get_nodes_in_group("spawn_warning").is_empty():
+			cleared_early = true
+			break
 	clock.hide()
 	for s in get_tree().get_nodes_in_group("spawn_warning"):
 		s.queue_free()
+
+	var bonus := 0
+	if cleared_early and _left > 0.0:
+		bonus = compute_early_bonus(_left)
+		if is_instance_valid(player) and player.has_method("add_scrap"):
+			player.add_scrap(bonus)
 
 	# En la oleada 5, aparece el jefe final: La Máquina Gigante (Recicladora)
 	if i == WAVES.size() - 1:
 		await _spawn_boss_encounter()
 
-	_show("¡OLEADA SUPERADA!" if i < WAVES.size() - 1 else "¡JEFE DERROTADO!", AMBER)
+	if i < WAVES.size() - 1:
+		_show("¡OLEADA LIMPIA!\n+%d TORNILLOS" % bonus if bonus > 0 else "¡OLEADA SUPERADA!", AMBER)
+	else:
+		_show("¡JEFE DERROTADO!", AMBER)
 	Sfx.play("wave_clear")
 	for e in enemies.get_children():
 		if is_instance_valid(e) and e.has_method("sweep"):
