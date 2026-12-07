@@ -270,6 +270,10 @@ func update_parts(parts: Dictionary) -> void:
 			icon.texture = atlas
 			icon.modulate = Color.WHITE
 			PartGenerator.dress_icon(icon, current_part)
+			var active_sets := PartSets.active_sets(parts)
+			var sk := PartSets.key_for(current_part)
+			if active_sets.has(sk):
+				icon.material = PartSets.paint_material(sk)
 
 			var sb := StyleBoxTexture.new()
 			sb.texture = FRAMES[current_part.rarity]
@@ -277,7 +281,11 @@ func update_parts(parts: Dictionary) -> void:
 			sb.set_content_margin_all(FRAME_PAD)
 			frame.add_theme_stylebox_override("panel", sb)
 
-			frame.tooltip_text = "%s [%s]\n%s" % [current_part.name, RARITY_NAMES[current_part.rarity], current_part.description]
+			var tip := "%s [%s]\n%s" % [current_part.name, RARITY_NAMES[current_part.rarity], current_part.description]
+			if active_sets.has(sk):
+				var s_info: Dictionary = active_sets[sk]
+				tip += "\nSet %s (%d): %s" % [s_info.name, s_info.count, s_info.desc]
+			frame.tooltip_text = tip
 			label.add_theme_color_override("font_color", RARITY_COLORS[current_part.rarity])
 
 			if prev_part != current_part and is_inside_tree():

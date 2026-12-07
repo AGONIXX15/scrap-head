@@ -12,3 +12,4 @@ stats = {}
 rarity = 1
 description = "Electroimán de desguace. Duplica el radio de atracción de tornillos y chatarra."
 effects = Array[String](["iman"])
+set_id = "taller"

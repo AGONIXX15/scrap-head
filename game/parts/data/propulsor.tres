@@ -14,3 +14,4 @@ scene = ExtResource("3")
 rarity = 1
 description = "Botas cohete de escape. Pulsa Espacio para ejecutar un dash invulnerable con fogonazo."
 effects = Array[String](["propulsor"])
+set_id = "velocidad"

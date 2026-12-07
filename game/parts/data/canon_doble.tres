@@ -14,3 +14,4 @@ texture = ExtResource("2")
 stats = {}
 accessories = Array[Texture2D]([ExtResource("3")])
 effects = Array[String](["gemelo"])
+set_id = "asalto"

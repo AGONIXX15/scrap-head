@@ -12,3 +12,4 @@ description = "15% de probabilidad de crítico (x2 daño). Un solo ojo, punterí
 texture = ExtResource("2")
 stats = {}
 effects = Array[String](["ciclopeo"])
+set_id = "asalto"

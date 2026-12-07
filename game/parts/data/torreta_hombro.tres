@@ -14,3 +14,4 @@ texture = ExtResource("2")
 stats = {}
 scene = ExtResource("3")
 effects = Array[String](["torreta_hombro"])
+set_id = "asalto"

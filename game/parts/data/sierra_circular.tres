@@ -11,3 +11,4 @@ texture = ExtResource("2")
 stats = {"bounces": 3}
 rarity = 1
 description = "Lanza discos dentados que rebotan en los muros. La física es tu amiga."
+set_id = "taller"

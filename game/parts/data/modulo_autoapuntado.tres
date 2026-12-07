@@ -12,3 +12,4 @@ texture = ExtResource("2")
 stats = {"auto_aim": 1}
 rarity = 2
 description = "Apunta y dispara solo. Tú solo muévete y reza."
+set_id = "taller"

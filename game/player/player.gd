@@ -233,6 +233,7 @@ func take_damage(n: int) -> void:
 func equip(part: Part) -> void:
 	if hp == 0:
 		return
+	var prev_sets := PartSets.active_sets(parts)
 	parts[part.slot] = part
 	var layer: Sprite2D = layers[part.slot]
 	layer.texture = part.texture
@@ -250,6 +251,7 @@ func equip(part: Part) -> void:
 	hp = clampi(hp + max_hp - old_max, MIN_HP, max_hp)
 	hp_changed.emit(hp, max_hp)
 	torso.texture = BODIES[BODY_BY_PARTS[parts.size()]]
+	_apply_set_paint(prev_sets)
 	_update_lighting()
 	_flash()
 	_squash(EQUIP_SQUASH, EQUIP_SQUASH_TIME)
@@ -330,7 +332,29 @@ func _stat(key: String) -> float:
 	var s := 0.0
 	for p: Part in parts.values():
 		s += float(p.stats.get(key, 0))  # auto_aim: true cuenta como 1
+	s += PartSets.bonus_stat(parts, key)
 	return s
+
+func _apply_set_paint(prev_sets: Dictionary) -> void:
+	var active := PartSets.active_sets(parts)
+	var primary := PartSets.primary_active(parts)
+	if primary.is_empty():
+		torso.material = null
+		for slot in layers:
+			var p: Part = parts.get(slot)
+			layers[slot].material = PartGenerator.material_for(p, float(p.frames())) if p else null
+		return
+	var unified := PartSets.paint_material(primary.key)
+	torso.material = unified
+	for slot in layers:
+		var p: Part = parts.get(slot)
+		if p and active.has(PartSets.key_for(p)):
+			layers[slot].material = PartSets.paint_material(PartSets.key_for(p))
+		else:
+			layers[slot].material = unified
+	for k in active:
+		if not prev_sets.has(k):
+			_float_text("¡SET %s!" % active[k].name.to_upper())
 
 func _recalc() -> void:
 	speed = base_speed + _stat("speed")

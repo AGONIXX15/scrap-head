@@ -12,3 +12,4 @@ description = "Acero esmaltado de cocina. Bloquea un golpe completo cada 5 segun
 texture = ExtResource("2")
 stats = {}
 effects = Array[String](["escudo_nevera"])
+set_id = "blindaje"

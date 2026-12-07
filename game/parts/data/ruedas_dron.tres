@@ -13,3 +13,4 @@ stats = {
 }
 rarity = 0
 description = "Ruedas ligeras de tren de aterrizaje. Agilidad extra para esquivar máquinas."
+set_id = "velocidad"

@@ -16,3 +16,4 @@ stats = {}
 scene = ExtResource("4")
 accessories = Array[Texture2D]([ExtResource("3")])
 effects = Array[String](["chimenea"])
+set_id = "taller"

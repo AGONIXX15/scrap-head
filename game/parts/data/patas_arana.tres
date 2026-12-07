@@ -11,3 +11,4 @@ texture = ExtResource("2")
 stats = {"ignore_oil": 1}
 rarity = 1
 description = "Seis patas articuladas de precisión. Los charcos de aceite te dan risa."
+set_id = "velocidad"

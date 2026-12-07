@@ -12,3 +12,4 @@ description = "Empuja con fuerza a los enemigos al impactar. Espacio personal ga
 texture = ExtResource("2")
 stats = {}
 effects = Array[String](["hidraulico"])
+set_id = "blindaje"
