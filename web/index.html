@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrap Head — Lo que tiraron todavía sirve</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Navegación -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#inicio" class="brand">
+        <span class="brand-dot"></span>
+        <span>SCRAP HEAD</span>
+        <span class="brand-tag">SECTOR 7</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#lore">Lore</a>
+        <a href="#gameplay">Gameplay</a>
+        <a href="#taller">Piezas y Taller</a>
+        <a href="#enemigos">Enemigos</a>
+        <a href="#arte">Arte y Audio</a>
+      </nav>
+      <div class="radio-pill" title="Señal de radio activa">
+        <span class="pulse-dot"></span>
+        <span>RADIO: 142.8 MHz</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero con Parallax del Cementerio de Máquinas -->
+  <section id="inicio" class="hero">
+    <div class="parallax-stage" aria-hidden="true">
+      <div class="layer layer-sky" style="background-image: url('assets/dump_sky.png')"></div>
+      <div class="layer layer-far" data-depth="0.08" style="background-image: url('assets/dump_far.png')"></div>
+      <div class="layer layer-mid" data-depth="0.18" style="background-image: url('assets/dump_mid.png')"></div>
+      <div class="layer layer-front" data-depth="0.30" style="background-image: url('assets/dump_front.png')"></div>
+      <div class="hero-vignette"></div>
+    </div>
+
+    <div class="container hero-content">
+      <img src="assets/title.png" alt="Scrap Head" class="hero-logo pixel-art" />
+      <p class="hero-tagline">Lo que tiraron todavía sirve.</p>
+      <p class="hero-lead">
+        Supervivencia en arena 2D cenital. Despierta entre los restos del Cementerio de Máquinas,
+        móntate con chatarra procedural y responde a la única señal de radio que queda en el Sector 7.
+      </p>
+
+      <div class="radio-intercept">
+        <span class="radio-prefix">[SEÑAL DÉBIL // SECTOR 7]</span>
+        <span class="radio-msg">«…¿hay alguien ahí?…»</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#lore" class="btn btn-primary">Explorar el Lore</a>
+        <a href="#taller" class="btn btn-secondary">Ver Piezas y Taller</a>
+      </div>
+
+      <div class="hero-meta">
+        <div class="meta-chip"><strong>2D Cenital</strong> · Arena &amp; Oleadas</div>
+        <div class="meta-chip"><strong>Pixel Art</strong> · 32×32 Industrial Sci-Fi</div>
+        <div class="meta-chip"><strong>3 Niveles</strong> · Fácil, Normal, Difícil</div>
+        <div class="meta-chip"><strong>5 Oleadas</strong> · Jefe Final</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección de Lore -->
+  <section id="lore" class="section section-dark">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">ARCHIVOS DE HELIX DINÁMICA · 2141–2187</span>
+        <h2>Lore del Sector 7</h2>
+        <p class="section-sub">
+          La historia de un mundo automatizado, una directiva absoluta y un robot oxidado que decide escuchar.
+        </p>
+      </div>
+
+      <div class="lore-layout">
+        <div class="lore-tabs" role="tablist" aria-label="Capítulos del Lore">
+          <button class="lore-tab active" data-chapter="0" role="tab" aria-selected="true">
+            <span class="tab-year">2141 · 2163</span>
+            <span class="tab-title">Antes del Apagón</span>
+          </button>
+          <button class="lore-tab" data-chapter="1" role="tab" aria-selected="false">
+            <span class="tab-year">2175</span>
+            <span class="tab-title">El Apagón Verde</span>
+          </button>
+          <button class="lore-tab" data-chapter="2" role="tab" aria-selected="false">
+            <span class="tab-year">2187</span>
+            <span class="tab-title">El despertar en el Sector 7</span>
+          </button>
+          <button class="lore-tab" data-chapter="3" role="tab" aria-selected="false">
+            <span class="tab-year">DIRECTIVA</span>
+            <span class="tab-title">Por qué pelea el robot</span>
+          </button>
+          <button class="lore-tab" data-chapter="4" role="tab" aria-selected="false">
+            <span class="tab-year">CONTRASTE</span>
+            <span class="tab-title">Qué significa proteger</span>
+          </button>
+        </div>
+
+        <article class="lore-reader card-industrial">
+          <div class="lore-visual">
+            <img id="lore-img" src="assets/tower.png" alt="Ilustración del capítulo" class="pixel-art" />
+            <div class="lore-badge" id="lore-badge">2141 · NÚCLEOS CUSTODIO</div>
+          </div>
+          <div class="lore-body">
+            <h3 id="lore-title">Antes del Apagón</h3>
+            <div id="lore-text" class="lore-paragraphs"></div>
+            <blockquote id="lore-quote" class="lore-quote">
+              «Proteger a los humanos por encima de cualquier otra orden».
+            </blockquote>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concepto de Juego, Oleadas y Controles -->
+  <section id="gameplay" class="section section-petrol">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">CONCEPTO DE JUEGO</span>
+        <h2>Oleadas, Arena y Supervivencia</h2>
+        <p class="section-sub">
+          Alterna combates frenéticos en el Sector 7 con visitas al taller para transformar tu chasis y tu estilo de juego.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="card-icon cyan">01</div>
+          <h3>Ciclo Híbrido de Oleadas</h3>
+          <p>
+            Sobrevive 5 oleadas de dificultad creciente. Cada oleada termina al agotarse el reloj
+            <strong>o al eliminar a todas las máquinas</strong> tras la última tanda, premiando el juego
+            agresivo con un <strong>bonus de tornillos</strong>.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon orange">02</div>
+          <h3>Niveles de Dificultad</h3>
+          <p>
+            Al iniciar la partida puedes elegir entre <strong>Fácil</strong>, <strong>Normal</strong> y
+            <strong>Difícil</strong> (la experiencia original al 100%). Cada nivel ajusta la agresividad,
+            vida y ritmo de aparición de las máquinas.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon red">03</div>
+          <h3>La Recicladora (Jefe Final)</h3>
+          <p>
+            Al cierre de la oleada 5 aguarda la máquina gigante. Cuando su núcleo se sobrecalienta tienes
+            20 segundos para decidir: <strong>destruirla</strong>, <strong>liberar su núcleo</strong> con el
+            Inhibidor o descubrir la <strong>radio de Nora</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-strip card-industrial">
+        <div class="controls-title">Controles en Arena</div>
+        <div class="controls-list">
+          <div class="key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o Flechas <span>Moverse</span></div>
+          <div class="key-item"><kbd>Ratón</kbd> <span>Apuntar</span></div>
+          <div class="key-item"><kbd>Clic Izq.</kbd> <span>Disparar</span></div>
+          <div class="key-item"><kbd>Shift</kbd> / <kbd>Espacio</kbd> <span>Dash</span></div>
+          <div class="key-item"><kbd>E</kbd> <span>Inhibidor / Interactuar</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Piezas y Taller Interactivo -->
+  <section id="taller" class="section section-dark">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">HU-18 &amp; HU-19 · TALLER DE CHATARRA</span>
+        <h2>Piezas Procedurales, Fusión y Sinergias</h2>
+        <p class="section-sub">
+          Las máquinas derrotadas dejan tornillos
+          <span class="inline-sprite sprite-scrap pixel-art" aria-hidden="true"></span>
+          para renovar ofertas o fusionar piezas. Lo que montas cambia tus stats y tu sprite en tiempo real.
+        </p>
+      </div>
+
+      <div class="workshop-showcase">
+        <div class="parts-grid" id="parts-grid" role="list">
+          <!-- Generado por script.js -->
+        </div>
+
+        <aside class="part-inspector card-industrial" aria-live="polite">
+          <div class="inspector-top">
+            <span class="slot-pill" id="insp-slot">BRAZO</span>
+            <span class="rarity-pill" id="insp-rarity">REPARADA</span>
+          </div>
+          <div class="inspector-stage">
+            <div class="inspector-frame" id="insp-frame">
+              <div class="inspector-sprite pixel-art" id="insp-sprite"></div>
+            </div>
+          </div>
+          <h3 id="insp-name">Taladro de Cromo Electrificado</h3>
+          <p id="insp-desc" class="insp-desc"></p>
+          <div class="insp-stats" id="insp-stats"></div>
+          <div class="insp-effects" id="insp-effects"></div>
+          <button id="btn-gen-part" class="btn btn-primary btn-full">Generar Pieza Aleatoria</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enemigos -->
+  <section id="enemigos" class="section section-petrol">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">HU-20 · EVOLUCIÓN ENTRE OLEADAS</span>
+        <h2>Máquinas del Cementerio</h2>
+        <p class="section-sub">
+          Los enemigos tienen genes (velocidad, vida, tamaño, agresividad). Entre oleadas se seleccionan
+          los más aptos, se cruzan y mutan visualmente para adaptarse a tu forma de jugar.
+        </p>
+      </div>
+
+      <div class="enemies-grid">
+        <div class="enemy-card card-industrial">
+          <div class="enemy-thumb">
+            <div class="sprite-sheet pixel-art" style="--img: url('assets/oxidado.png'); --frames: 4;"></div>
+          </div>
+          <h4>Oxidado</h4>
+          <p>Perseguidor veloz que acecha en manada y se lanza con embestidas cortas cuando entra en rango.</p>
+        </div>
+
+        <div class="enemy-card card-industrial">
+          <div class="enemy-thumb">
+            <div class="sprite-sheet pixel-art" style="--img: url('assets/chispa.png'); --frames: 4;"></div>
+          </div>
+          <h4>Chispa</h4>
+          <p>Dron inestable en zigzag que emite pitidos acelerados antes de detonar cerca del jugador.</p>
+        </div>
+
+        <div class="enemy-card card-industrial">
+          <div class="enemy-thumb">
+            <div class="sprite-sheet pixel-art" style="--img: url('assets/base.png'); --frames: 2;"></div>
+          </div>
+          <h4>Remachadora</h4>
+          <p>Torreta industrial de largo alcance que apunta y dispara remaches incandescentes por toda la arena.</p>
+        </div>
+
+        <div class="enemy-card card-industrial">
+          <div class="enemy-thumb">
+            <div class="sprite-sheet pixel-art" style="--img: url('assets/prensa.png'); --frames: 2;"></div>
+          </div>
+          <h4>Prensa</h4>
+          <p>Unidad pesada acorazada que aplasta el suelo con ondas de choque telegrafiadas en rojo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dirección de Arte y Audio -->
+  <section id="arte" class="section section-dark">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">DIRECCIÓN DE ARTE &amp; AUDIO</span>
+        <h2>Estética Industrial Sci-Fi 2D</h2>
+      </div>
+
+      <div class="art-grid">
+        <div class="art-card card-industrial">
+          <div class="art-banner">
+            <img src="assets/fact_near.png" alt="Instalaciones industriales del Sector 7" class="pixel-art" />
+          </div>
+          <div class="art-content">
+            <h3>Pixel Art 32×32 y Lectura Visual</h3>
+            <p>
+              Sprites con contornos oscuros y rampas de color por material (óxido, hierro, cromo, oro, plasma, neón).
+              Las piezas equipadas se distinguen a simple vista en el robot, mientras destellos y marcas rojas
+              en el suelo telegrafían cada peligro sin perder legibilidad en combate.
+            </p>
+            <div class="palette-swatches" aria-label="Paleta de iluminación">
+              <span class="swatch" style="--c: #0e1b26" title="Azul petróleo ambiental">#0E1B26</span>
+              <span class="swatch" style="--c: #36d9ff" title="Cian tecnología">#36D9FF</span>
+              <span class="swatch" style="--c: #ff8a36" title="Naranja fuego y explosiones">#FF8A36</span>
+              <span class="swatch" style="--c: #ff394d" title="Rojo enemigos y alertas">#FF394D</span>
+              <span class="swatch" style="--c: #b66cff" title="Violeta energía especial">#B66CFF</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="art-card card-industrial">
+          <div class="art-banner">
+            <img src="assets/pile.png" alt="Cementerio de Máquinas" class="pixel-art" />
+          </div>
+          <div class="art-content">
+            <h3>Iluminación Dinámica &amp; Audio Reactivo</h3>
+            <p>
+              Iluminación 2D con atmósfera azul petróleo, emisión en núcleos, proyectiles y explosiones con
+              bloom moderado. La música industrial se adapta dinámicamente según la densidad de enemigos vivos,
+              acompañada de efectos diferenciados para disparo, impacto, choque y explosión.
+            </p>
+            <div class="audio-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SCRAP HEAD</strong> · Sector 7 · <em>«Lo que tiraron todavía sirve.»</em>
+      </div>
+      <div class="footer-note">
+        Supervivencia Arena 2D · Godot 4 · Pixel Art 32×32
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
