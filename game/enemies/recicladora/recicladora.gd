@@ -77,6 +77,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	add_to_group("boss")
 	_player = get_tree().get_first_node_in_group("player")
+	max_health = maxi(20, int(round(float(max_health) * LevelConfig.boss_hp_mult())))
 	health = max_health
 	boss_health_bar.max_value = max_health
 	boss_health_bar.value = health

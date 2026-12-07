@@ -207,14 +207,15 @@ func _play(i: int) -> void:
 	_mix.clear()
 	for path in w.mix:
 		_mix[load(path)] = w.mix[path]
-	_cap = w.cap
+	_cap = maxi(4, int(round(float(w.cap) * LevelConfig.spawn_cap_mult())))
+	var spawn_interval: float = w.interval * LevelConfig.spawn_interval_mult()
 	_left = w.time * duration_mult
 	var spawn_left: float = w.get("spawn_time", w.time * 0.7) * duration_mult
 	var spawning_done := false
 	var cleared_early := false
 	var last_warn_sec := -1
 	wave_started.emit(i + 1)
-	_show("OLEADA %d\n¡SOBREVIVE!" % (i + 1), ORANGE)
+	_show("OLEADA %d · %s\n¡SOBREVIVE!" % [i + 1, LevelConfig.info().short], ORANGE)
 	Sfx.play("wave_start")
 	clock.add_theme_color_override("font_color", AMBER)
 	clock.scale = Vector2.ONE
@@ -236,7 +237,7 @@ func _play(i: int) -> void:
 			create_tween().tween_property(clock, "scale", Vector2.ONE, 0.25)
 		if spawn_left > 0.0:
 			acc += dt
-			if acc >= w.interval:
+			if acc >= spawn_interval:
 				acc = 0.0
 				for n in w.burst:
 					_spawn(i + 1)

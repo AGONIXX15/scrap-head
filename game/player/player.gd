@@ -358,7 +358,7 @@ func _apply_set_paint(prev_sets: Dictionary) -> void:
 
 func _recalc() -> void:
 	speed = base_speed + _stat("speed")
-	max_hp = maxi(base_max_hp + int(_stat("max_hp")), 1)
+	max_hp = maxi(base_max_hp + LevelConfig.player_hp_bonus() + int(_stat("max_hp")), 1)
 	fire_rate = maxf(base_fire_rate + _stat("fire_rate"), MIN_FIRE_RATE)
 	damage = maxi(base_damage + int(_stat("damage")), 1)
 	shoot_range = base_range + _stat("range")

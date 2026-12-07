@@ -102,8 +102,8 @@ func _apply_genetics() -> void:
 	aggression = genome.get("aggression", 1.0)
 	attack_type = genome.get("attack_type", "normal")
 	
-	speed *= speed_gene
-	hp = maxi(int(round(float(hp) * hp_gene)), 1)
+	speed *= speed_gene * LevelConfig.enemy_speed_mult()
+	hp = maxi(int(round(float(hp) * hp_gene * LevelConfig.enemy_hp_mult())), 1)
 	scale *= size_gene
 	
 	# Color del genoma: variación visible de tono
