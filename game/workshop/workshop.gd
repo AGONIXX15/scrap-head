@@ -467,6 +467,11 @@ func _toggle_fusion_select(i: int) -> void:
 			_float_warning("¡Deben ser de la misma ranura (%s vs %s)!" % [SLOT_NAMES[first_part.slot], SLOT_NAMES[second_part.slot]])
 			Sfx.play("ui_click")
 			return
+		# Solo se fusiona sobre lo que ya llevas puesto: una de las dos debe ser la pieza equipada
+		if player.parts.get(first_part.slot) not in [first_part, second_part]:
+			_float_warning("¡Una de las dos debe ser tu pieza EQUIPADA!")
+			Sfx.play("ui_click")
+			return
 		_selected_fusion_indices.append(i)
 		card.modulate = CYAN
 		card.scale = HOVER_SCALE
