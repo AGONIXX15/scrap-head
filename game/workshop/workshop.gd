@@ -49,6 +49,7 @@ const TEXT_SIZE := 8
 const TEXT_OUTLINE := 3
 
 const CARD_SIZE := Vector2(176, 170)
+const DESC_MAX_LINES := 4
 const FRAME_MARGIN := 8
 const CARD_PAD := 10
 const CARD_SEPARATION := 2
@@ -134,7 +135,7 @@ func _ready() -> void:
 
 func _update_title() -> void:
 	if _fusion_mode:
-		title.text = "TALLER: FUSIÓN DE PIEZAS (Elige 2 de la misma ranura)"
+		title.text = "FUSIÓN · elige 2 de la misma ranura"
 		mode_toggle.text = "Modo: Tienda"
 	else:
 		title.text = "TALLER"
@@ -312,7 +313,12 @@ func _make_card(i: int, part: Part) -> Control:
 	card.add_theme_stylebox_override("panel", sb)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", CARD_SEPARATION)
-	card.add_child(box)
+	# La carta mantiene su tamaño: si el texto no cabe, se corta abajo en vez de empujar los botones fuera de pantalla
+	var clip := Control.new()
+	clip.clip_contents = true
+	card.add_child(clip)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.add_child(box)
 
 	var top := HBoxContainer.new()
 	box.add_child(top)
@@ -358,6 +364,13 @@ func _make_card(i: int, part: Part) -> Control:
 	if not part.pedigree.is_empty():
 		_add_pedigree_summary(box, part)
 
+	# Las piezas fusionadas traen nombres y genealogía largos: se recortan con "…" para que la carta no crezca fuera de pantalla
+	desc.max_lines_visible = DESC_MAX_LINES
+	card.tooltip_text = "%s\n%s" % [part.name, part.description]
+	for l in box.get_children():
+		if l is Label and l != desc:
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
 	for c in card.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.mouse_entered.connect(_hover.bind(card, part))
@@ -385,7 +398,12 @@ func _make_fusion_card(i: int, part: Part) -> Control:
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", CARD_SEPARATION)
-	card.add_child(box)
+	# La carta mantiene su tamaño: si el texto no cabe, se corta abajo en vez de empujar los botones fuera de pantalla
+	var clip := Control.new()
+	clip.clip_contents = true
+	card.add_child(clip)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.add_child(box)
 
 	var top := HBoxContainer.new()
 	box.add_child(top)
@@ -426,6 +444,13 @@ func _make_fusion_card(i: int, part: Part) -> Control:
 	if not part.pedigree.is_empty():
 		_add_pedigree_summary(box, part)
 
+	# Las piezas fusionadas traen nombres y genealogía largos: se recortan con "…" para que la carta no crezca fuera de pantalla
+	desc.max_lines_visible = DESC_MAX_LINES
+	card.tooltip_text = "%s\n%s" % [part.name, part.description]
+	for l in box.get_children():
+		if l is Label and l != desc:
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
 	for c in card.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.mouse_entered.connect(_hover.bind(card, part))
@@ -465,6 +490,11 @@ func _toggle_fusion_select(i: int) -> void:
 		var second_part: Part = _fusion_candidates[i]
 		if first_part.slot != second_part.slot:
 			_float_warning("¡Deben ser de la misma ranura (%s vs %s)!" % [SLOT_NAMES[first_part.slot], SLOT_NAMES[second_part.slot]])
+			Sfx.play("ui_click")
+			return
+		# Solo se fusiona sobre lo que ya llevas puesto: una de las dos debe ser la pieza equipada
+		if player.parts.get(first_part.slot) not in [first_part, second_part]:
+			_float_warning("¡Una de las dos debe ser tu pieza EQUIPADA!")
 			Sfx.play("ui_click")
 			return
 		_selected_fusion_indices.append(i)
@@ -581,6 +611,8 @@ func _hover(card: Control, part: Part) -> void:
 	if _busy:
 		return
 	_show_part(part)
+	# En fusión hay más cartas que pantalla: al pasar sobre una cortada, se desplaza para mostrarla
+	(cards_box.get_parent() as ScrollContainer).ensure_control_visible(card)
 	card.create_tween().tween_property(card, "scale", HOVER_SCALE, HOVER_TIME)
 
 func _unhover(card: Control, part: Part) -> void:

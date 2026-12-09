@@ -59,6 +59,10 @@ const ELITE_FROM_WAVE := 3
 const ELITE_CHANCE := 0.12
 const CHAIN_DELAY := 0.08
 const SCRAP_PULL_TIME := 2.5
+# Salida entre zonas: el muro derecho se abre, el jugador sale por ahí y entra a la siguiente zona por la izquierda
+const EXIT_X := ARENA.x - 16.0
+const ENTRY_POS := Vector2(MARGIN + 32.0, ARENA.y / 2.0)
+const EXIT_BLINK := 0.5
 
 const BANNER_SIZE := 48
 const BANNER_OUTLINE := 10
@@ -101,6 +105,7 @@ var active_lineage: Array = []
 @onready var puddles: Node = $"../OilPuddles"
 @onready var decor: Node = $"../DecorObstacles"
 @onready var barrels: Node = $"../Barrels"
+@onready var right_wall: CollisionShape2D = $"../Walls/Right"
 
 var _hold: Tween
 
@@ -151,6 +156,10 @@ func _fade_to(a: float, node: CanvasItem = fade) -> void:
 func _chapter(i: int) -> void:
 	var z: Dictionary = ZONES[i]
 	await _fade_to(1.0)
+	if i > 0:
+		player.global_position = ENTRY_POS
+		player.velocity = Vector2.ZERO
+		right_wall.set_deferred("disabled", false)
 	_apply_zone(i)
 	chapter.text = "%s\n\n%s" % [z.name, z.story]
 	var tw_in := create_tween()
@@ -282,6 +291,22 @@ func _play(i: int) -> void:
 		workshop.wave = i + 1
 		add_child(workshop)
 		await workshop.closed
+		await _exit_gate()
+
+func _exit_gate() -> void:
+	right_wall.set_deferred("disabled", true)
+	if _tween:
+		_tween.kill()
+	banner.text = "SIGUE A NORA →"
+	banner.add_theme_color_override("font_color", AMBER)
+	banner.scale = Vector2.ONE
+	_tween = create_tween().set_loops()
+	_tween.tween_property(banner, "modulate:a", 1.0, EXIT_BLINK)
+	_tween.tween_property(banner, "modulate:a", 0.3, EXIT_BLINK)
+	while is_instance_valid(player) and player.is_in_group("player") and player.global_position.x < EXIT_X:
+		await tick
+	_tween.kill()
+	banner.modulate.a = 0.0
 
 func _evolve_population() -> void:
 	if population_history.is_empty():
