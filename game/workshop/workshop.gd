@@ -134,7 +134,7 @@ func _ready() -> void:
 
 func _update_title() -> void:
 	if _fusion_mode:
-		title.text = "TALLER: FUSIÓN DE PIEZAS (Elige 2 de la misma ranura)"
+		title.text = "FUSIÓN · elige 2 de la misma ranura"
 		mode_toggle.text = "Modo: Tienda"
 	else:
 		title.text = "TALLER"
@@ -581,6 +581,8 @@ func _hover(card: Control, part: Part) -> void:
 	if _busy:
 		return
 	_show_part(part)
+	# En fusión hay más cartas que pantalla: al pasar sobre una cortada, se desplaza para mostrarla
+	(cards_box.get_parent() as ScrollContainer).ensure_control_visible(card)
 	card.create_tween().tween_property(card, "scale", HOVER_SCALE, HOVER_TIME)
 
 func _unhover(card: Control, part: Part) -> void:
