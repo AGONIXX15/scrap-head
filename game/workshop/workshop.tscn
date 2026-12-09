@@ -125,13 +125,14 @@ color_ramp = SubResource("spark")
 [node name="CardsScroll" type="ScrollContainer" parent="Layout/Column"]
 clip_contents = false
 layout_mode = 2
-size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 196)
 vertical_scroll_mode = 0
 
 [node name="Cards" type="HBoxContainer" parent="Layout/Column/CardsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 12
 alignment = 1
 

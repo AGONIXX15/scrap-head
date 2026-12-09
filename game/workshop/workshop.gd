@@ -49,6 +49,7 @@ const TEXT_SIZE := 8
 const TEXT_OUTLINE := 3
 
 const CARD_SIZE := Vector2(176, 170)
+const DESC_MAX_LINES := 4
 const FRAME_MARGIN := 8
 const CARD_PAD := 10
 const CARD_SEPARATION := 2
@@ -312,7 +313,12 @@ func _make_card(i: int, part: Part) -> Control:
 	card.add_theme_stylebox_override("panel", sb)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", CARD_SEPARATION)
-	card.add_child(box)
+	# La carta mantiene su tamaño: si el texto no cabe, se corta abajo en vez de empujar los botones fuera de pantalla
+	var clip := Control.new()
+	clip.clip_contents = true
+	card.add_child(clip)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.add_child(box)
 
 	var top := HBoxContainer.new()
 	box.add_child(top)
@@ -358,6 +364,13 @@ func _make_card(i: int, part: Part) -> Control:
 	if not part.pedigree.is_empty():
 		_add_pedigree_summary(box, part)
 
+	# Las piezas fusionadas traen nombres y genealogía largos: se recortan con "…" para que la carta no crezca fuera de pantalla
+	desc.max_lines_visible = DESC_MAX_LINES
+	card.tooltip_text = "%s\n%s" % [part.name, part.description]
+	for l in box.get_children():
+		if l is Label and l != desc:
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
 	for c in card.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.mouse_entered.connect(_hover.bind(card, part))
@@ -385,7 +398,12 @@ func _make_fusion_card(i: int, part: Part) -> Control:
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", CARD_SEPARATION)
-	card.add_child(box)
+	# La carta mantiene su tamaño: si el texto no cabe, se corta abajo en vez de empujar los botones fuera de pantalla
+	var clip := Control.new()
+	clip.clip_contents = true
+	card.add_child(clip)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.add_child(box)
 
 	var top := HBoxContainer.new()
 	box.add_child(top)
@@ -425,6 +443,13 @@ func _make_fusion_card(i: int, part: Part) -> Control:
 
 	if not part.pedigree.is_empty():
 		_add_pedigree_summary(box, part)
+
+	# Las piezas fusionadas traen nombres y genealogía largos: se recortan con "…" para que la carta no crezca fuera de pantalla
+	desc.max_lines_visible = DESC_MAX_LINES
+	card.tooltip_text = "%s\n%s" % [part.name, part.description]
+	for l in box.get_children():
+		if l is Label and l != desc:
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	for c in card.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
